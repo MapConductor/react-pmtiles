@@ -1,0 +1,47 @@
+{
+  "name": "@mapconductor/react-pmtiles",
+  "version": "0.5.0",
+  "description": "PMTiles raster layer for MapConductor React SDK",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format cjs,esm --dts",
+    "dev": "tsup src/index.ts --format cjs,esm --watch",
+    "clean": "rm -rf dist",
+    "test": "node --test \"test/**/*.test.mjs\""
+  },
+  "keywords": [
+    "maps",
+    "pmtiles",
+    "raster",
+    "react",
+    "typescript"
+  ],
+  "author": "MapConductor",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@mapconductor/js-sdk-core": "^0.5.0",
+    "@mapconductor/js-sdk-react": "^0.5.0",
+    "pmtiles": "^4.5.0"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "react": "^19.3.1",
+    "tsup": "^9.0.0",
+    "typescript": "^5.9.3"
+  }
+}
