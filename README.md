@@ -1,8 +1,9 @@
 # @mapconductor/react-pmtiles
 
-[PMTiles](https://github.com/protomaps/PMTiles) v3 support for the MapConductor React SDK.
-An archive is read a range at a time with HTTP `Range` requests, so it can be any size and is
-never downloaded whole.
+[PMTiles](https://github.com/protomaps/PMTiles) support for the MapConductor React SDK: spec
+versions 3 and 2 (v2 is deprecated upstream but still found; version 1 is refused). An archive is
+read a range at a time with HTTP `Range` requests, so it can be any size and is never downloaded
+whole. The reader is `PMTilesArchive` in `@mapconductor/js-sdk-core` -- no third-party code.
 
 - **Raster archives** (PNG, JPEG, WebP) are shown with `PMTilesRasterLayer` inside any provider
   map view (`react-for-googlemaps`, `react-for-maplibre`, `react-for-leaflet`, …). The tiles are
