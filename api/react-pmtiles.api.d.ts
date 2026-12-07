@@ -1,6 +1,5 @@
 import React from 'react';
-import { TileProvider, TileRequest } from '@mapconductor/js-sdk-core';
-import { PMTiles, Header } from 'pmtiles';
+import { TileProvider, PMTilesArchive, PMTilesHeader, TileRequest } from '@mapconductor/js-sdk-core';
 
 interface PMTilesRasterLayerProps {
     /** Where the archive is: an `http(s)://` URL, or a path on this site. */
@@ -49,17 +48,17 @@ declare function PMTilesRasterLayer({ url, headers, tileSize, opacity, visible, 
  */
 declare class PMTilesTileProvider implements TileProvider {
     /** The archive the tiles are read from. */
-    readonly archive: PMTiles;
-    /** Its header, as read when the provider was made. */
-    readonly header: Header;
+    readonly archive: PMTilesArchive;
     private constructor();
+    /** The archive's header, as read when it was opened. */
+    get header(): PMTilesHeader;
     /**
-     * A provider for `archive`. Reads its header, which is I/O.
+     * A provider for `archive`.
      *
-     * @throws when the archive cannot be read, or holds no images (a vector
-     *   archive is drawn with `VectorTileLayer` as a `pmtiles://` source)
+     * @throws when the archive holds no images (a vector archive is drawn with
+     *   `VectorTileLayer` as a `pmtiles://` source)
      */
-    static create(archive: PMTiles): Promise<PMTilesTileProvider>;
+    static create(archive: PMTilesArchive): Promise<PMTilesTileProvider>;
     renderTile(request: TileRequest): Promise<Uint8Array | null>;
 }
 
