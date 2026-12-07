@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { gzipSync } from 'node:zlib';
 import { describe, it } from 'node:test';
-import { PMTiles, zxyToTileId } from 'pmtiles';
+import { PMTilesArchive } from '@mapconductor/js-sdk-core';
 import { buildEntries } from './support/build.mjs';
 
 // A raster archive's tiles go out as stored; a vector one is refused; a spot
@@ -29,7 +29,7 @@ function varints(values) {
 /** tiles: [{ z, x, y, bytes }]; one root directory, no leaves. */
 function writeArchive(tiles, { tileType = 2, internalGzip = false, metadata = {} } = {}) {
     const entries = tiles
-        .map((tile) => ({ id: zxyToTileId(tile.z, tile.x, tile.y), bytes: tile.bytes }))
+        .map((tile) => ({ id: PMTilesArchive.zxyToTileId(tile.z, tile.x, tile.y), bytes: tile.bytes }))
         .sort((a, b) => a.id - b.id);
     let offset = 0;
     const placed = entries.map((entry) => {
@@ -84,20 +84,19 @@ function writeArchive(tiles, { tileType = 2, internalGzip = false, metadata = {}
     return archive;
 }
 
-/** A `pmtiles` Source over bytes in memory; `failNext` makes reads throw. */
+/** A `PMTilesByteSource` over bytes in memory; `failNext` makes reads throw. */
 function memorySource(bytes) {
     const source = {
         reads: 0,
         failNext: 0,
-        getKey: () => 'memory',
-        async getBytes(offset, length) {
+        key: 'memory',
+        async read(offset, length) {
             source.reads += 1;
             if (source.failNext > 0) {
                 source.failNext -= 1;
                 throw new Error('network down');
             }
-            const slice = bytes.slice(offset, offset + length);
-            return { data: slice.buffer };
+            return bytes.slice(offset, offset + length);
         },
     };
     return source;
@@ -115,7 +114,7 @@ describe('PMTilesTileProvider', () => {
             { z: 2, x: 3, y: 1, bytes: png(3) },
         ];
         for (const internalGzip of [false, true]) {
-            const archive = new PMTiles(memorySource(writeArchive(tiles, { internalGzip })));
+            const archive = await PMTilesArchive.open(memorySource(writeArchive(tiles, { internalGzip })));
             const provider = await PMTilesTileProvider.create(archive);
             for (const tile of tiles) {
                 assert.deepEqual(await provider.renderTile(tile), tile.bytes);
@@ -126,7 +125,7 @@ describe('PMTilesTileProvider', () => {
     });
 
     it('answers null where the archive has no tile, and outside the world', async () => {
-        const archive = new PMTiles(memorySource(writeArchive([
+        const archive = await PMTilesArchive.open(memorySource(writeArchive([
             { z: 0, x: 0, y: 0, bytes: png(1) },
             { z: 1, x: 0, y: 0, bytes: png(2) },
         ])));
@@ -138,21 +137,21 @@ describe('PMTilesTileProvider', () => {
     });
 
     it('refuses a vector archive', async () => {
-        const archive = new PMTiles(memorySource(writeArchive([{ z: 0, x: 0, y: 0, bytes: png(1) }], { tileType: 1 })));
+        const archive = await PMTilesArchive.open(memorySource(writeArchive([{ z: 0, x: 0, y: 0, bytes: png(1) }], { tileType: 1 })));
         await assert.rejects(PMTilesTileProvider.create(archive), /MVT archive has no images/);
     });
 
     it('throws a failed read, and reads again on the next request', async () => {
         const bytes = writeArchive([{ z: 0, x: 0, y: 0, bytes: png(7) }]);
         const source = memorySource(bytes);
-        const provider = await PMTilesTileProvider.create(new PMTiles(source));
+        const provider = await PMTilesTileProvider.create(await PMTilesArchive.open(source));
         source.failNext = 1;
         await assert.rejects(provider.renderTile({ z: 0, x: 0, y: 0 }), /network down/);
         assert.deepEqual(await provider.renderTile({ z: 0, x: 0, y: 0 }), png(7));
     });
 });
 
-describe('zxyToTileId (the reader the provider uses)', () => {
+describe('PMTilesArchive.zxyToTileId (the reader the provider uses)', () => {
     it('numbers tiles the way the PMTiles spec does', () => {
         const vectors = [
             [[0, 0, 0], 0],
@@ -163,6 +162,6 @@ describe('zxyToTileId (the reader the provider uses)', () => {
             [[2, 0, 0], 5],
             [[12, 3423, 1763], 19078479],
         ];
-        for (const [[z, x, y], id] of vectors) assert.equal(zxyToTileId(z, x, y), id, `${z}/${x}/${y}`);
+        for (const [[z, x, y], id] of vectors) assert.equal(PMTilesArchive.zxyToTileId(z, x, y), id, `${z}/${x}/${y}`);
     });
 });
