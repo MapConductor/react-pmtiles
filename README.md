@@ -13,6 +13,15 @@ whole. The reader is `PMTilesArchive` in `@mapconductor/js-sdk-core` -- no third
 
 React Native support is not yet available — this package is web-only for now.
 
+## Demo
+
+[![A Protomaps vector basemap of Florence, read from a PMTiles archive](https://raw.githubusercontent.com/MapConductor/react-pmtiles/develop/docs/images/demo.jpg)](https://demo-react.mapconductor.com/maplibre/pmtiles/en)
+
+The [live demo](https://demo-react.mapconductor.com/maplibre/pmtiles/en) reads two archives straight from
+[pmtiles.io](https://pmtiles.io): "Vector" draws a Protomaps basemap of Florence through `VectorTileLayer` and a
+`pmtiles://` source (shown above); "Raster" lays USGS imagery of Mount Whitney over the map with
+`PMTilesRasterLayer`. The provider can be switched at the top of the page.
+
 ## Install
 
 ```bash
