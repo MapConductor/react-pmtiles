@@ -44,11 +44,16 @@ export class PMTilesTileProvider implements TileProvider {
         return new PMTilesTileProvider(archive);
     }
 
-    async renderTile(request: TileRequest): Promise<Uint8Array | null> {
+    /**
+     * @param signal aborted when the map stops waiting, and the range read
+     *   with it. Chromium does not report the map's own aborts to the tile
+     *   server, so there it fires only when the 5 s wait runs out.
+     */
+    async renderTile(request: TileRequest, signal?: AbortSignal): Promise<Uint8Array | null> {
         const { z, x, y } = request;
         // The archive keeps no read that failed, so a throw here is retried
         // afresh on the map's next request.
-        const tile = await this.archive.getTile(z, x, y);
+        const tile = await this.archive.getTile(z, x, y, signal);
         return tile && tile.length > 0 ? tile : null;
     }
 }
