@@ -59,7 +59,12 @@ declare class PMTilesTileProvider implements TileProvider {
      *   `VectorTileLayer` as a `pmtiles://` source)
      */
     static create(archive: PMTilesArchive): Promise<PMTilesTileProvider>;
-    renderTile(request: TileRequest): Promise<Uint8Array | null>;
+    /**
+     * @param signal aborted when the map stops waiting, and the range read
+     *   with it. Chromium does not report the map's own aborts to the tile
+     *   server, so there it fires only when the 5 s wait runs out.
+     */
+    renderTile(request: TileRequest, signal?: AbortSignal): Promise<Uint8Array | null>;
 }
 
 export { PMTilesRasterLayer, PMTilesTileProvider };
